@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ml-pipeline-cronjob
+spec:
+  schedule: "0 2 * * *" # Runs daily at 2am UTC
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: ml-pipeline
+            image: gcr.io/liminalgenix/ml-pipeline:latest
+            command: ["python", "pipeline.py"]
+            env:
+            - name: PROCESSED_DATA_GCS_PATH
+              value: gs://your-bucket/path/to/processed-dataset.csv # Parameterize as needed
+            - name: GOOGLE_APPLICATION_CREDENTIALS
+              value: /secrets/cloudsql/credentials.json
+          volumes:
+          - name: cloudsql-instance-credentials
+            secret:
+              secretName: cloudsql-instance-credentials
+          restartPolicy: Never

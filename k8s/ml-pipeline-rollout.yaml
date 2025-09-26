@@ -1,0 +1,41 @@
+# Blue/Green Deployment Example for ml-pipeline
+# Use Argo Rollouts for advanced deployment strategies
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: ml-pipeline-rollout
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ml-pipeline
+  template:
+    metadata:
+      labels:
+        app: ml-pipeline
+    spec:
+      containers:
+        - name: ml-pipeline
+          image: gcr.io/liminalgenix/ml-pipeline:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PROCESSED_DATA_GCS_PATH
+              value: gs://your-bucket/path/to/processed-dataset.csv
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+  strategy:
+    blueGreen:
+      activeService: ml-pipeline-service
+      previewService: ml-pipeline-preview-service
+      autoPromotionEnabled: false

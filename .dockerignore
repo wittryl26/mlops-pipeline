@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv
+.git
+.gitignore
+k8s/
+terraform/
+README_FULL_CONTEXT.md

@@ -1,0 +1,10 @@
+# Python dependencies for ML pipeline
+fastapi
+uvicorn
+numpy
+tensorflow
+pandas
+google-cloud-storage
+google-cloud-sqlcommenter
+scikit-learn
+cyvcf2

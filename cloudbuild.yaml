@@ -1,0 +1,26 @@
+steps:
+- name: 'hashicorp/terraform:light'
+  id: Init
+  entrypoint: sh
+  args:
+    - -c
+    - |
+      terraform init
+- name: 'hashicorp/terraform:light'
+  id: Select Workspace
+  entrypoint: sh
+  args:
+    - -c
+    - |
+      terraform workspace select "$BRANCH_NAME" || terraform workspace new "$BRANCH_NAME"
+- name: 'hashicorp/terraform:light'
+  id: Apply
+  entrypoint: sh
+  args:
+    - -c
+    - |
+      terraform apply -auto-approve -var-file="$BRANCH_NAME.tfvars"
+substitutions:
+  _BRANCH_NAME: "dev"
+options:
+  logging: CLOUD_LOGGING_ONLY
